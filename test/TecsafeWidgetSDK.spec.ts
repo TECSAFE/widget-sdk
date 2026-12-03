@@ -300,10 +300,7 @@ describe('TecsafeWidgetManager', () => {
       )
       manager._triggerListeners(
         'cart-punchout',
-        IN_MESSAGES.InMessageCartPunchout.create({
-          positions: [],
-          tecsafeTotal: 0,
-        }),
+        IN_MESSAGES.InMessageCartPunchout.create({ positions: [] }),
         widget
       )
       expect(() =>
@@ -419,11 +416,15 @@ describe('TecsafeWidgetManager', () => {
 
     it('routes punchout to a registered handler and responds to the requesting widget', () => {
       const manager = new TecsafeWidgetManager(mockTokenCallback, mockConfig)
-      const payload = { positions: [], tecsafeTotal: 299.25 }
+      const payload = IN_MESSAGES.InMessageCartPunchout.preset()!
+      const positions = payload.positions.map(({ positionId }) => ({
+        positionId,
+        success: true,
+      }))
       manager.on(IN_MESSAGES.InMessageCartPunchout, (e) => {
         expect(e.event).toEqual(payload)
         e.respond(
-          OUT_MESSAGES.OutMessageCartPunchoutResult.create({ success: true })
+          OUT_MESSAGES.OutMessageCartPunchoutResult.create({ positions })
         )
       })
       const widget = { sendMessage: jest.fn() } as any
@@ -434,7 +435,7 @@ describe('TecsafeWidgetManager', () => {
       )
       expect(widget.sendMessage).toHaveBeenCalledWith({
         type: 'cart-punchout-result',
-        payload: { success: true },
+        payload: { positions },
       })
     })
   })
