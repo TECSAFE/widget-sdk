@@ -142,7 +142,7 @@ export function registerShopEvents(manager: TecsafeWidgetManager): void {
         body: JSON.stringify(e.event),
       })
       if (!response.ok) throw new Error('Could not calculate layout prices')
-      // The backend must preserve requestId and serviceIds.
+      // The backend must preserve requestId and positionIds.
       prices = await response.json()
     } catch {
       prices = {
@@ -203,19 +203,23 @@ appropriate rate limits.
 
 ### Layout prices and session settings
 
-`request-layout-prices` contains a `requestId`, `layout` with `priceScales` and `taxCategory`, and
-`tecsafeServices`. Each service includes its ID, localized title, category, mandatory flag, tax
-category, and unit pricing. The incoming TECSAFE prices are always **net EUR**, including any
-TECSAFE allowances and charges.
+`request-layout-prices` contains a `requestId` and `positions`. Each position has a `positionId`,
+`parentPositionId`, `type` (`layout`, `service` or `charge`), `itemID`, `taxCategory`, and
+`pricing`: quantity scales with `recommendedRetailUnitPrice` and `fromQuantity`. A layout's `itemID`
+and `positionId` are the layout UUID; a service's `itemID` is its service key (e.g. `laser`) and a
+charge's is `charge`, each with `positionId` `<itemID>-<layoutUUID>` and the layout as parent.
+Recommended prices are decimal strings in **net EUR**.
 
-Reply with `layout-prices`, preserving `requestId` and each service's `serviceId`. Convert the
-layout's quantity scales and service prices for the current customer. Preserve existing allowances
-and charges and include any shop adjustments. Service responses require pricing and the service ID;
-titles, categories and mandatory flags do not need to be repeated.
+Reply with `layout-prices`, preserving `requestId` and echoing every `positionId`. For each
+position, send `pricing` scales with `retailUnitPrice`, `allowancesAndCharges` (`reason`,
+`type: 'percentage'`, `value`; negative values are discounts), `effectiveRetailUnitPrice` and
+`fromQuantity`, plus the applied tax as `tax: { category, value }`, e.g. `{ category: 'S', value: '19' }`
+(category code and rate in percent). Prices follow the
+session's currency and price mode.
 
 Always respond, including when a calculation, tax lookup, or backend request fails. Send
 `{ requestId, success: false }`, optionally including a customer-safe `error` string, and omit
-`layout` and `tecsafeServices`. Catch application errors in the handler as shown above; the SDK
+`positions`. Catch application errors in the handler as shown above; the SDK
 does not automatically turn thrown errors into responses. A failure uses the same `layout-prices`
 message and original `requestId` so the widget can stop waiting and report that pricing is
 unavailable instead of treating the request as successful or using zero prices.
@@ -228,8 +232,8 @@ before a shop starts sending it.
 
 Article info, layout price responses and cart punchout use the session's configured `currencyCode`,
 `priceMode` (`gross` or `net`) and tax categories. Tax category codes such as `S` and `AA` refer to
-`taxCategories`; shop-specific codes can be configured in `additionalTaxCategories`. When returning
-gross layout prices, include the corresponding `taxCategory` on the layout and services. Configure
+`taxCategories`; shop-specific codes can be configured in `additionalTaxCategories`. Every priced
+layout position carries the tax category and rate the shop applied in `tax`. Configure
 these session settings consistently with the widget's init configuration. Prices and tax settings
 are assumed to agree with that configuration; they are not independently negotiated in each event.
 

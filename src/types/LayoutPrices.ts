@@ -1,46 +1,46 @@
-import { LocalizedText, PriceScale, TaxCategory, UnitPricing } from './Pricing'
+import { RetailPriceScale, Tax, TaxCategory } from './Pricing'
 
-/** TECSAFE service supplied for customer-specific price conversion. */
-export type TecsafeServicePriceRequest = UnitPricing & {
-  serviceId: string
-  serviceTitle: LocalizedText
-  serviceCategory: string
-  isMandatory: boolean
+export type LayoutPricesPositionType = 'layout' | 'service' | 'charge'
+
+export type RecommendedRetailPriceScale = {
+  /** Decimal string, net EUR. */
+  recommendedRetailUnitPrice: string
+  fromQuantity: number
+}
+
+/**
+ * IDs as in the cart punchout: a layout's itemID and positionId are the layout UUID; a
+ * service's itemID is its service key (e.g. laser), a charge's is charge, each with positionId
+ * `<itemID>-<layoutUUID>`.
+ */
+export type LayoutPricesRequestPosition = {
+  positionId: string
+  /** Null for the layout. */
+  parentPositionId: string | null
+  type: LayoutPricesPositionType
+  itemID: string
+  pricing: RecommendedRetailPriceScale[]
   taxCategory: TaxCategory
 }
 
-/**
- * Incoming TECSAFE layout prices. Values are always net prices in EUR and may contain
- * TECSAFE allowances and charges. Convert them for the current shop customer.
- */
 export type LayoutPricesRequest = {
   requestId: string
-  layout: {
-    priceScales: PriceScale[]
-    taxCategory: TaxCategory
-  }
-  tecsafeServices: TecsafeServicePriceRequest[]
+  positions: LayoutPricesRequestPosition[]
 }
 
-/**
- * Customer-specific prices in the session's currency and gross/net mode.
- * Preserve requestId and serviceId so the widget can correlate the response.
- * Preserve TECSAFE allowances and charges and include any shop adjustments.
- * Tax categories, when supplied, refer to the session configuration.
- */
+export type LayoutPricesResponsePosition = {
+  positionId: string
+  pricing: RetailPriceScale[]
+  tax: Tax
+}
+
+/** Prices in the session's currency and price mode; echo requestId and every positionId. */
 export type LayoutPricesSuccessResponse = {
   requestId: string
   /** Omitted by existing integrations; both absence and true indicate success. */
   success?: true
   error?: never
-  layout: {
-    priceScales: PriceScale[]
-    taxCategory?: TaxCategory
-  }
-  tecsafeServices: (UnitPricing & {
-    serviceId: string
-    taxCategory?: TaxCategory
-  })[]
+  positions: LayoutPricesResponsePosition[]
 }
 
 /** Pricing could not be calculated. Echo requestId and omit all price data. */
@@ -49,11 +49,10 @@ export type LayoutPricesFailureResponse = {
   success: false
   /** Optional human-readable failure message suitable for the customer. */
   error?: string
-  layout?: never
-  tecsafeServices?: never
+  positions?: never
 }
 
-/** Check success === false before reading layout or service prices. */
+/** Check success === false before reading positions. */
 export type LayoutPricesResponse =
   | LayoutPricesSuccessResponse
   | LayoutPricesFailureResponse

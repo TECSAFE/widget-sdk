@@ -1,10 +1,11 @@
 import { defineMessage } from '../Contract'
 import { LayoutPricesRequest } from '../../types/LayoutPrices'
 
+const layoutId = '3f6c1a2e-8b4d-4e9a-9c1f-2a7b5d0e4c11'
+
 /**
- * Requests customer-specific layout and service prices. Incoming prices are net EUR;
- * respond in the currency and price mode of the session configuration. Always reply,
- * including success: false and the original requestId when prices cannot be calculated.
+ * Requests customer prices for a layout, its services and charges (recommended prices in net
+ * EUR). Always reply, with success: false if prices cannot be calculated.
  * @category InMessage
  * @see {@link OutMessageLayoutPrices}
  */
@@ -13,26 +14,32 @@ export const InMessageRequestLayoutPrices = defineMessage<LayoutPricesRequest>(
   undefined,
   () => ({
     requestId: 'example',
-    layout: {
-      priceScales: [
-        {
-          fromQuantity: 1,
-          unitPrice: '50.00',
-          allowancesAndCharges: [],
-          effectiveUnitPrice: '50.00',
-        },
-      ],
-      taxCategory: 'S',
-    },
-    tecsafeServices: [
+    positions: [
       {
-        serviceId: 'programming',
-        serviceTitle: { en: 'Programming' },
-        serviceCategory: 'programming',
-        unitPrice: '10.00',
-        allowancesAndCharges: [],
-        effectiveUnitPrice: '10.00',
-        isMandatory: true,
+        positionId: layoutId,
+        parentPositionId: null,
+        type: 'layout',
+        itemID: layoutId,
+        pricing: [
+          { recommendedRetailUnitPrice: '50.00', fromQuantity: 1 },
+          { recommendedRetailUnitPrice: '40.00', fromQuantity: 3 },
+        ],
+        taxCategory: 'S',
+      },
+      {
+        positionId: `laser-${layoutId}`,
+        parentPositionId: layoutId,
+        type: 'service',
+        itemID: 'laser',
+        pricing: [{ recommendedRetailUnitPrice: '0.50', fromQuantity: 1 }],
+        taxCategory: 'S',
+      },
+      {
+        positionId: `charge-${layoutId}`,
+        parentPositionId: layoutId,
+        type: 'charge',
+        itemID: 'charge',
+        pricing: [{ recommendedRetailUnitPrice: '2.00', fromQuantity: 1 }],
         taxCategory: 'S',
       },
     ],
