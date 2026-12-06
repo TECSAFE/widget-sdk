@@ -1,14 +1,20 @@
 import { describe, it, expect } from '@jest/globals'
 import { IN_MESSAGES, OUT_MESSAGES } from '../../src/messages/Messages'
-import type { ArticleIdentifier } from '../../src'
+import type {
+  ArticleIdentifier,
+  ArticleInfo,
+  ArticleInfoRequestArticle,
+  ArticleInfoResponse,
+} from '../../src'
 
 describe('business event contracts', () => {
-  it('accepts GTIN, manufacturer and supplier article identifiers', () => {
-    const articles: ArticleIdentifier[] = [
-      { gtin: '04012345678901' },
-      { manufacturerArticleNumber: 'M-1' },
-      { supplierArticleNumber: 'S-1' },
+  it('accepts GTIN, manufacturer and supplier article identifiers per position', () => {
+    const articles: ArticleInfoRequestArticle[] = [
+      { positionId: 'p1', gtin: '04012345678901' },
+      { positionId: 'p2', manufacturerArticleNumber: 'M-1' },
+      { positionId: 'p3', supplierArticleNumber: 'S-1' },
       {
+        positionId: 'p4',
         gtin: '04012345678901',
         manufacturerArticleNumber: 'M-1',
         supplierArticleNumber: 'S-1',
@@ -16,43 +22,91 @@ describe('business event contracts', () => {
     ]
     // @ts-expect-error At least one article identifier is required.
     const empty: ArticleIdentifier = {}
+    // @ts-expect-error positionId is required.
+    const withoutPosition: ArticleInfoRequestArticle = {
+      gtin: '04012345678901',
+    }
+    // @ts-expect-error At least one article identifier is required.
+    const positionOnly: ArticleInfoRequestArticle = { positionId: 'p5' }
     expect(
       IN_MESSAGES.InMessageRequestArticleInfo.create({ articles }).payload
         .articles
     ).toEqual(articles)
   })
 
-  it('echoes article identifiers with the revised info or a null fallback', () => {
-    const article = { supplierArticleNumber: 'S-1' }
-    const priceScales = [
-      {
-        fromQuantity: 1,
-        unitPrice: '38.50',
-        allowancesAndCharges: [
-          {
-            reasonText: 'Summer-Rebate',
-            type: 'percentage' as const,
-            value: '5',
-          },
-        ],
-        effectiveUnitPrice: '36.58',
-      },
-    ]
-    const info = {
-      hostShopArticleNumber: 'HOST-1',
+  it('answers once with the resolved positions and omits unknown ones', () => {
+    const info: ArticleInfo = {
+      positionId: 'p1',
+      shopArticleNumber: 'Shop-1',
+      pricing: [
+        {
+          retailUnitPrice: '12.50',
+          allowancesAndCharges: [
+            {
+              reason: 'individual customer rebate',
+              type: 'percentage',
+              value: '-1.5',
+            },
+          ],
+          effectiveRetailUnitPrice: '12.31',
+          fromQuantity: 1,
+        },
+      ],
+      tax: { category: 'S', value: '19' },
       availableStock: true,
-      taxCategory: 'AA',
-      priceScales,
+      pdpURL: 'https://shop.example/p/shop-1',
       images: ['https://shop.example/image.png'],
       downloads: ['https://shop.example/manual.pdf'],
     }
     expect(
-      OUT_MESSAGES.OutMessageArticleInfo.create({ article, info })
-    ).toEqual({ type: 'article-info', payload: { article, info } })
+      OUT_MESSAGES.OutMessageArticleInfo.create({ articles: [info] })
+    ).toEqual({ type: 'article-info', payload: { articles: [info] } })
     expect(
-      OUT_MESSAGES.OutMessageArticleInfo.create({ article, info: null }).payload
-        .info
-    ).toBeNull()
+      OUT_MESSAGES.OutMessageArticleInfo.create({ articles: [] }).payload
+    ).toEqual({ articles: [] })
+  })
+
+  it('rejects legacy and mistyped article info fields', () => {
+    const { pdpURL, ...withoutPdp } =
+      OUT_MESSAGES.OutMessageArticleInfo.preset()!.articles[0]
+    // @ts-expect-error pdpURL is required.
+    const missingPdp: ArticleInfo = withoutPdp
+    const legacy: ArticleInfo = {
+      ...withoutPdp,
+      pdpURL,
+      // @ts-expect-error Now shopArticleNumber.
+      hostShopArticleNumber: 'HOST-1',
+    }
+    const numericPrice: ArticleInfo = {
+      ...withoutPdp,
+      pdpURL,
+      pricing: [
+        {
+          // @ts-expect-error Prices are decimal strings.
+          retailUnitPrice: 12.5,
+          allowancesAndCharges: [],
+          effectiveRetailUnitPrice: '12.50',
+          fromQuantity: 1,
+        },
+      ],
+    }
+    const rateOnly: ArticleInfo = {
+      ...withoutPdp,
+      pdpURL,
+      // @ts-expect-error category is required.
+      tax: { value: '19' },
+    }
+    // @ts-expect-error Responses are batched.
+    const single: ArticleInfoResponse = { article: {}, info: null }
+    expect(pdpURL).toMatch(/^https:/)
+  })
+
+  it('answers the request preset with its positionId', () => {
+    const request = IN_MESSAGES.InMessageRequestArticleInfo.preset()!
+    const response = OUT_MESSAGES.OutMessageArticleInfo.preset()!
+    expect(response.articles.map(({ positionId }) => positionId)).toEqual(
+      request.articles.map(({ positionId }) => positionId)
+    )
   })
 
   it('correlates layout price responses and permits different response service fields', () => {
