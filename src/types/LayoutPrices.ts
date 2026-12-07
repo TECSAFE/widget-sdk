@@ -3,8 +3,8 @@ import { RetailPriceScale, Tax, TaxCategory } from './Pricing'
 export type LayoutPricesPositionType = 'layout' | 'service' | 'charge'
 
 export type RecommendedRetailPriceScale = {
-  /** Decimal string, net EUR. */
-  recommendedRetailUnitPrice: string
+  /** Net EUR, at most 2 decimal places. */
+  recommendedRetailUnitPrice: number
   fromQuantity: number
 }
 

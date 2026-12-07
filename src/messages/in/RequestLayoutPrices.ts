@@ -21,8 +21,8 @@ export const InMessageRequestLayoutPrices = defineMessage<LayoutPricesRequest>(
         type: 'layout',
         itemID: layoutId,
         pricing: [
-          { recommendedRetailUnitPrice: '50.00', fromQuantity: 1 },
-          { recommendedRetailUnitPrice: '40.00', fromQuantity: 3 },
+          { recommendedRetailUnitPrice: 50, fromQuantity: 1 },
+          { recommendedRetailUnitPrice: 40, fromQuantity: 3 },
         ],
         taxCategory: 'S',
       },
@@ -31,7 +31,7 @@ export const InMessageRequestLayoutPrices = defineMessage<LayoutPricesRequest>(
         parentPositionId: layoutId,
         type: 'service',
         itemID: 'laser',
-        pricing: [{ recommendedRetailUnitPrice: '0.50', fromQuantity: 1 }],
+        pricing: [{ recommendedRetailUnitPrice: 0.5, fromQuantity: 1 }],
         taxCategory: 'S',
       },
       {
@@ -39,7 +39,7 @@ export const InMessageRequestLayoutPrices = defineMessage<LayoutPricesRequest>(
         parentPositionId: layoutId,
         type: 'charge',
         itemID: 'charge',
-        pricing: [{ recommendedRetailUnitPrice: '2.00', fromQuantity: 1 }],
+        pricing: [{ recommendedRetailUnitPrice: 2, fromQuantity: 1 }],
         taxCategory: 'S',
       },
     ],

@@ -208,13 +208,13 @@ appropriate rate limits.
 `pricing`: quantity scales with `recommendedRetailUnitPrice` and `fromQuantity`. A layout's `itemID`
 and `positionId` are the layout UUID; a service's `itemID` is its service key (e.g. `laser`) and a
 charge's is `charge`, each with `positionId` `<itemID>-<layoutUUID>` and the layout as parent.
-Recommended prices are decimal strings in **net EUR**.
+Recommended prices are numbers in **net EUR** with at most 2 decimal places.
 
 Reply with `layout-prices`, preserving `requestId` and echoing every `positionId`. For each
 position, send `pricing` scales with `retailUnitPrice`, `allowancesAndCharges` (`reason`,
 `type: 'percentage'`, `value`; negative values are discounts), `effectiveRetailUnitPrice` and
-`fromQuantity`, plus the applied tax as `tax: { category, value }`, e.g. `{ category: 'S', value: '19' }`
-(category code and rate in percent). Prices follow the
+`fromQuantity`, plus the applied tax as `tax: { category, value }`, e.g. `{ category: 'S', value: 19 }`
+(category code and rate in percent). Prices are numbers with at most 2 decimal places and follow the
 session's currency and price mode.
 
 Always respond, including when a calculation, tax lookup, or backend request fails. Send
@@ -237,7 +237,8 @@ layout position carries the tax category and rate the shop applied in `tax`. Con
 these session settings consistently with the widget's init configuration. Prices and tax settings
 are assumed to agree with that configuration; they are not independently negotiated in each event.
 
-Monetary unit prices and adjustment values use decimal strings. Every quantity scale contains
+Layout price fields, allowance values and tax rates are numbers; prices have at most 2 decimal
+places. The other monetary unit prices and adjustment values use decimal strings. Every quantity scale contains
 `fromQuantity`, `unitPrice`, `allowancesAndCharges`, and `effectiveUnitPrice`.
 
 ### Cart punchout

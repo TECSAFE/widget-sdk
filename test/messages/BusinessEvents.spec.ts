@@ -64,7 +64,7 @@ describe('business event contracts', () => {
           parentPositionId: 'layout',
           type: 'service',
           itemID: 'programming',
-          pricing: [{ recommendedRetailUnitPrice: '10.00', fromQuantity: 1 }],
+          pricing: [{ recommendedRetailUnitPrice: 10, fromQuantity: 1 }],
           taxCategory: 'S',
         },
       ],
@@ -75,19 +75,19 @@ describe('business event contracts', () => {
         positionId,
         pricing: [
           {
-            retailUnitPrice: '11.90',
+            retailUnitPrice: 11.9,
             allowancesAndCharges: [
               {
                 reason: 'individual customer rebate',
                 type: 'percentage',
-                value: '-2',
+                value: -2,
               },
             ],
-            effectiveRetailUnitPrice: '11.66',
+            effectiveRetailUnitPrice: 11.66,
             fromQuantity: 1,
           },
         ],
-        tax: { category: 'S', value: '19' },
+        tax: { category: 'S', value: 19 },
       })),
     })
     expect(request.type).toBe('request-layout-prices')

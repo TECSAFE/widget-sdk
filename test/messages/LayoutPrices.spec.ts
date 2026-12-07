@@ -9,13 +9,13 @@ const prices = {
       positionId: 'layout',
       pricing: [
         {
-          retailUnitPrice: '119.00',
+          retailUnitPrice: 119,
           allowancesAndCharges: [],
-          effectiveRetailUnitPrice: '119.00',
+          effectiveRetailUnitPrice: 119,
           fromQuantity: 1,
         },
       ],
-      tax: { category: 'S', value: '19' },
+      tax: { category: 'S', value: 19 },
     },
   ],
 }
@@ -47,12 +47,12 @@ describe('layout price response outcomes', () => {
   })
 
   it('keeps successes without a flag valid and supports an explicit success flag', () => {
-    function display(response: LayoutPricesResponse): string {
+    function display(response: LayoutPricesResponse): number | string {
       if (response.success === false) return response.error ?? 'Unavailable'
       return response.positions[0].pricing[0].effectiveRetailUnitPrice
     }
-    expect(display(prices)).toBe('119.00')
-    expect(display({ ...prices, success: true })).toBe('119.00')
+    expect(display(prices)).toBe(119)
+    expect(display({ ...prices, success: true })).toBe(119)
     expect(display({ requestId: 'req-1', success: false })).toBe('Unavailable')
     expect(OUT_MESSAGES.OutMessageLayoutPrices.create(prices).payload).toEqual(
       prices
@@ -96,24 +96,34 @@ describe('layout price response outcomes', () => {
         {
           ...position,
           // @ts-expect-error category is required.
-          tax: { value: '19' },
+          tax: { value: 19 },
         },
       ],
     }
-    const numericPrice: LayoutPricesResponse = {
+    const stringPrice: LayoutPricesResponse = {
       requestId: 'req-1',
       positions: [
         {
           ...position,
           pricing: [
             {
-              // @ts-expect-error Prices are decimal strings.
-              retailUnitPrice: 119,
+              // @ts-expect-error Prices are numbers.
+              retailUnitPrice: '119.00',
               allowancesAndCharges: [],
-              effectiveRetailUnitPrice: '119.00',
+              effectiveRetailUnitPrice: 119,
               fromQuantity: 1,
             },
           ],
+        },
+      ],
+    }
+    const stringRate: LayoutPricesResponse = {
+      requestId: 'req-1',
+      positions: [
+        {
+          ...position,
+          // @ts-expect-error The tax rate is a number.
+          tax: { category: 'S', value: '19' },
         },
       ],
     }
@@ -123,7 +133,7 @@ describe('layout price response outcomes', () => {
       // @ts-expect-error tecsafeServices was removed.
       tecsafeServices: [],
     }
-    expect(tax).toEqual({ category: 'S', value: '19' })
+    expect(tax).toEqual({ category: 'S', value: 19 })
   })
 })
 

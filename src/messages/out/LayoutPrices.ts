@@ -5,7 +5,7 @@ const layoutId = '3f6c1a2e-8b4d-4e9a-9c1f-2a7b5d0e4c11'
 const rebate = {
   reason: 'individual customer rebate',
   type: 'percentage' as const,
-  value: '-2',
+  value: -2,
 }
 
 /**
@@ -25,43 +25,43 @@ export const OutMessageLayoutPrices = defineMessage<LayoutPricesResponse>(
         positionId: layoutId,
         pricing: [
           {
-            retailUnitPrice: '50.80',
+            retailUnitPrice: 50.8,
             allowancesAndCharges: [rebate],
-            effectiveRetailUnitPrice: '49.78',
+            effectiveRetailUnitPrice: 49.78,
             fromQuantity: 1,
           },
           {
-            retailUnitPrice: '40.34',
+            retailUnitPrice: 40.34,
             allowancesAndCharges: [rebate],
-            effectiveRetailUnitPrice: '39.53',
+            effectiveRetailUnitPrice: 39.53,
             fromQuantity: 3,
           },
         ],
-        tax: { category: 'S', value: '19' },
+        tax: { category: 'S', value: 19 },
       },
       {
         positionId: `laser-${layoutId}`,
         pricing: [
           {
-            retailUnitPrice: '0.50',
+            retailUnitPrice: 0.5,
             allowancesAndCharges: [],
-            effectiveRetailUnitPrice: '0.50',
+            effectiveRetailUnitPrice: 0.5,
             fromQuantity: 1,
           },
         ],
-        tax: { category: 'S', value: '19' },
+        tax: { category: 'S', value: 19 },
       },
       {
         positionId: `charge-${layoutId}`,
         pricing: [
           {
-            retailUnitPrice: '2.00',
+            retailUnitPrice: 2,
             allowancesAndCharges: [],
-            effectiveRetailUnitPrice: '2.00',
+            effectiveRetailUnitPrice: 2,
             fromQuantity: 1,
           },
         ],
-        tax: { category: 'S', value: '19' },
+        tax: { category: 'S', value: 19 },
       },
     ],
   })
