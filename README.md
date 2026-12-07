@@ -63,7 +63,7 @@ The manager requires an active handler for each of these requests:
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `IN_MESSAGES.InMessageRequestArticleInfo` (`request-article-info`)   | `OUT_MESSAGES.OutMessageArticleInfo` (`article-info`), once per requested article                  |
 | `IN_MESSAGES.InMessageRequestLayoutPrices` (`request-layout-prices`) | `OUT_MESSAGES.OutMessageLayoutPrices` (`layout-prices`), echoing `requestId`                       |
-| `IN_MESSAGES.InMessageCartPunchout` (`cart-punchout`)                | `OUT_MESSAGES.OutMessageCartPunchoutResult` (`cart-punchout-result`), once for the entire transfer |
+| `IN_MESSAGES.InMessageCartPunchout` (`cart-punchout`)                | `OUT_MESSAGES.OutMessageCartPunchoutResult` (`cart-punchout-result`), one result per position      |
 
 Always initialize the integration in this order:
 
@@ -88,7 +88,7 @@ Use `on()` for persistent integrations. If the last handler is removed with `off
 `once()`, register it again before starting another widget. Keep the handlers registered while
 widgets are running so requests can still be processed. Registration is required even when there
 are no matching articles or the host cart is unavailable: respond with `info: null` or
-`{ success: false }` as appropriate.
+`success: false` for each punchout position as appropriate.
 
 The debug console created by `createDebugWidget()` is exempt from these business-event checks so
 it can be used to troubleshoot an incomplete integration. It still requires `debugWidget: true`.
@@ -162,11 +162,15 @@ export function registerShopEvents(manager: TecsafeWidgetManager): void {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(e.event),
       })
-      success = response.ok // Return success only when the complete cart transfer succeeded.
+      success = response.ok
     } catch {
       // Report transport failures to the widget too.
     }
-    e.respond(OUT_MESSAGES.OutMessageCartPunchoutResult.create({ success }))
+    const positions = e.event.positions.map(({ positionId }) => ({
+      positionId,
+      success,
+    }))
+    e.respond(OUT_MESSAGES.OutMessageCartPunchoutResult.create({ positions }))
   })
 }
 ```
@@ -239,20 +243,32 @@ Monetary unit prices and adjustment values use decimal strings. Every quantity s
 ### Cart punchout
 
 `cart-punchout` replaces the previous constructor callback and `add-to-cart`/`added-to-cart` messages.
-It carries `{ positions, tecsafeTotal }`. Each position includes:
+It carries `{ positions }`. Every position has a `positionId`, a `parentPositionId` (null for a
+layout), a `type` and a `quantity` with `total` and `unitOfMeasure`.
 
-- An opaque `positionId`, its `parentPositionId` (null for a layout), and a type:
-  `layout`, `tecsafeService`, or `hostShopArticle`.
-- Article `identifiers`, localized `description`, and a `quantity` with its relation to its parent
-  (`per-parent-unit`, `once-per-parent`, or `independent`), value, total and unit of measure.
-- `pricing` with unit price, allowances and charges, effective unit price, and line amount;
-  plus its `taxCategory`.
-- Optional `meta`, including material dimensions and colors, image URLs and item counts.
+- `layout`, `service` and `charge` positions are supplied by TECSAFE. They add an `itemID`, a
+  localized `description`, a `recommendedRetailUnitPrice`, a `taxCategory` and optional `meta`
+  with material dimensions and colors, image URLs and item counts.
+- `shopArticle` positions are shop articles added in the widget. They add only a
+  `shopArticleNumber`; price them as usual in your shop.
 
-`tecsafeTotal` is a number; position quantities and monetary amounts are strings. The exported
-`CartPunchoutRequest` and `CartPunchoutPosition` types describe the complete payload.
-Respond once with `OUT_MESSAGES.OutMessageCartPunchoutResult.create({ success })` after processing
-the entire transfer. The response is a normal widget event; it carries no HTTP status code.
+The IDs follow TECSAFE cart validation, so `itemID` and `parentPositionId` can be stored on the cart
+items as they are. A layout's `itemID` and `positionId` are the layout UUID. A service's `itemID` is
+its service key (for example `laser`), a charge's `itemID` is `charge`, and both use the
+`positionId` `<itemID>-<layoutUUID>`. Children reference the layout's `positionId`.
+
+To validate the cart with TECSAFE cart validation, send each TECSAFE position's `itemID` and
+`parentPositionId` as `itemID` and `parentItemID`, `quantity.total` as `quantity`, and your own
+article number as `shopArticleNumber`. Service `itemID`s are `programming`, `laser`,
+`gripPlacement`, `plan` and `scan`. The punchout carries no price range: derive
+`recommendedRetailUnitPriceRange` in your shop, with `upperBound` equal to the price you charge.
+
+Prices are numbers with at most 2 decimal places; `quantity.total` is a number, a whole number
+for PCE. The exported `CartPunchoutRequest` and
+`CartPunchoutPosition` types describe the complete payload. Respond once with
+`OUT_MESSAGES.OutMessageCartPunchoutResult.create({ positions })` after processing the transfer,
+with one `{ positionId, success }` entry per requested position. The response is a normal widget
+event; it carries no HTTP status code.
 
 ## Customer tokens
 

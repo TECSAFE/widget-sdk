@@ -1,11 +1,13 @@
 import { defineMessage } from '../Contract'
 import { CartPunchoutRequest } from '../../types/CartPunchout'
 
+const layoutId = '3f6c1a2e-8b4d-4e9a-9c1f-2a7b5d0e4c11'
+
 /**
- * Requests transfer of the complete layout, its services and shop articles to the host cart.
- * Register a handler on the manager and respond with {@link OutMessageCartPunchoutResult}
- * after processing. Prices and taxes follow the session configuration.
+ * Transfers layouts, services, charges and shop articles to the host cart. Respond with
+ * {@link OutMessageCartPunchoutResult}, one result per position.
  * @category InMessage
+ * @see {@link OutMessageCartPunchoutResult}
  */
 export const InMessageCartPunchout = defineMessage<CartPunchoutRequest>(
   'cart-punchout',
@@ -13,35 +15,17 @@ export const InMessageCartPunchout = defineMessage<CartPunchoutRequest>(
   () => ({
     positions: [
       {
-        positionId: 'example',
+        positionId: layoutId,
         parentPositionId: null,
         type: 'layout',
-        identifiers: {
-          hostShopArticleNumber: 'PA-100',
-          supplierArticleNumber: 'LAY-123',
-          manufacturerArticleNumber: null,
-          gtin: null,
-          itemID: 'example',
-          itemCategory: 'layout',
-          itemHash: 'example',
-        },
+        itemID: layoutId,
         description: {
-          title: { en: 'Foam inlay' },
+          title: { en: 'Foam inlay', de: 'Schaumstoffeinlage' },
           customerTitle: { en: 'Hammer layout' },
-          description: { en: null },
+          description: { en: 'Custom inlay 600 x 300 x 30 mm', de: null },
         },
-        quantity: {
-          relation: 'independent',
-          value: '1',
-          total: '1',
-          unitOfMeasure: 'PCE',
-        },
-        pricing: {
-          unitPrice: '50.00',
-          allowancesAndCharges: [],
-          effectiveUnitPrice: '50.00',
-          lineAmount: '50.00',
-        },
+        quantity: { total: 2, unitOfMeasure: 'PCE' },
+        recommendedRetailUnitPrice: 50,
         taxCategory: 'S',
         meta: {
           material: {
@@ -49,14 +33,49 @@ export const InMessageCartPunchout = defineMessage<CartPunchoutRequest>(
             depthInMm: '30',
             widthInMm: '600',
             heightInMm: '300',
-            layerColors: [{ hexColor: '#000000', name: { en: 'Black' } }],
+            layerColors: [
+              { hexColor: '#000000', name: { en: 'Black', de: 'Schwarz' } },
+              { hexColor: '#FFD500', name: { en: 'Yellow', de: 'Gelb' } },
+            ],
           },
           thumbnailURL: 'https://example.com/thumbnail.png',
           imageURL: 'https://example.com/image.png',
           itemCount: { tools: 30, Freeform: 5, Laser: 10, Grip: 2 },
         },
       },
+      {
+        positionId: `laser-${layoutId}`,
+        parentPositionId: layoutId,
+        type: 'service',
+        itemID: 'laser',
+        description: {
+          title: { en: 'Laser engraving', de: 'Lasergravur' },
+          description: { en: 'Engraving of tool labels', de: null },
+        },
+        quantity: { total: 2, unitOfMeasure: 'PCE' },
+        recommendedRetailUnitPrice: 0.5,
+        taxCategory: 'S',
+      },
+      {
+        positionId: `charge-${layoutId}`,
+        parentPositionId: layoutId,
+        type: 'charge',
+        itemID: 'charge',
+        description: {
+          title: { en: 'Surcharge', de: 'Teuerungszuschlag' },
+          description: { en: 'Inflation Surcharge', de: null },
+        },
+        quantity: { total: 1, unitOfMeasure: 'PCE' },
+        recommendedRetailUnitPrice: 2,
+        taxCategory: 'S',
+      },
+      {
+        positionId: 'a1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+        parentPositionId: layoutId,
+        type: 'shopArticle',
+        shopArticleNumber: 'Shop-4711',
+        quantity: { total: 1, unitOfMeasure: 'PCE' },
+      },
     ],
-    tecsafeTotal: 50,
   })
 )

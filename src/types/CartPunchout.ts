@@ -1,17 +1,12 @@
-import { LocalizedText, TaxCategory, UnitPricing } from './Pricing'
+import { LocalizedText, TaxCategory } from './Pricing'
 
-/** Genuine article identifiers and TECSAFE item references for a punchout position. */
-export type CartPunchoutIdentifiers = {
-  hostShopArticleNumber?: string | null
-  supplierArticleNumber?: string | null
-  manufacturerArticleNumber?: string | null
-  gtin?: string | null
-  itemID?: string | null
-  itemCategory?: string | null
-  itemHash?: string | null
+export type CartPunchoutQuantity = {
+  /** A whole number for PCE. */
+  total: number
+  /** UN/ECE Recommendation 20 code, e.g. PCE. */
+  unitOfMeasure: string
 }
 
-/** Optional position metadata, with room for service- and article-specific properties. */
 export type CartPunchoutMeta = {
   material?: {
     quality: string
@@ -26,39 +21,56 @@ export type CartPunchoutMeta = {
   [key: string]: unknown
 }
 
-/** A layout, service, or shop article transferred to the host cart. */
-export type CartPunchoutPosition = {
-  /** Opaque position identifier minted by TECSAFE. */
+export type CartPunchoutDescription = {
+  title: LocalizedText
+  customerTitle?: LocalizedText
+  description?: Record<string, string | null>
+}
+
+/**
+ * IDs: a layout's itemID and positionId are the layout UUID; a service's itemID is its
+ * service key (programming, laser, gripPlacement, plan or scan), a charge's is charge, each with
+ * positionId `<itemID>-<layoutUUID>`.
+ */
+export type CartPunchoutTecsafePosition = {
   positionId: string
-  /** Null for the layout; otherwise the parent layout's positionId. */
+  /** Null for the layout. */
   parentPositionId: string | null
-  type: 'layout' | 'tecsafeService' | 'hostShopArticle'
-  identifiers: CartPunchoutIdentifiers
-  description: {
-    title: LocalizedText
-    customerTitle?: LocalizedText
-    description?: Record<string, string | null>
-  }
-  quantity: {
-    relation: 'per-parent-unit' | 'once-per-parent' | 'independent'
-    value: string
-    /** Quantity derived from the parent relation. */
-    total: string
-    /** UN/ECE Recommendation 20 code, e.g. PCE. */
-    unitOfMeasure: string
-  }
-  pricing: UnitPricing & { lineAmount: string }
+  type: 'layout' | 'service' | 'charge'
+  itemID: string
+  description: CartPunchoutDescription
+  quantity: CartPunchoutQuantity
+  /** At most 2 decimal places. */
+  recommendedRetailUnitPrice: number
   taxCategory: TaxCategory
   meta?: CartPunchoutMeta
 }
 
-/** All positions transferred together, with TECSAFE's total in the session currency. */
-export type CartPunchoutRequest = {
-  positions: CartPunchoutPosition[]
-  tecsafeTotal: number
+/** Priced by the host shop. */
+export type CartPunchoutShopArticlePosition = {
+  positionId: string
+  /** Null for a standalone article. */
+  parentPositionId: string | null
+  type: 'shopArticle'
+  shopArticleNumber: string
+  quantity: CartPunchoutQuantity
+  description?: never
 }
 
-/** Report success only after the host cart accepted the complete punchout. */
-export type CartPunchoutResult = {
+export type CartPunchoutPosition =
+  | CartPunchoutTecsafePosition
+  | CartPunchoutShopArticlePosition
+
+export type CartPunchoutRequest = {
+  positions: CartPunchoutPosition[]
+}
+
+export type CartPunchoutPositionResult = {
+  positionId: string
   success: boolean
+}
+
+/** One entry per requested position, echoing its positionId. */
+export type CartPunchoutResult = {
+  positions: CartPunchoutPositionResult[]
 }

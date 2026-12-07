@@ -98,28 +98,45 @@ describe('business event contracts', () => {
     expect(JSON.parse(JSON.stringify(response))).toEqual(response)
   })
 
-  it('provides complete punchout presets and an ordinary success/failure response', () => {
-    const payload = IN_MESSAGES.InMessageCartPunchout.preset()!
-    expect(payload.positions[0]).toMatchObject({
-      positionId: expect.any(String),
+  it('provides a punchout preset with every position type linked to its layout', () => {
+    const { positions } = IN_MESSAGES.InMessageCartPunchout.preset()!
+    const [layout, ...children] = positions
+    expect(positions.map((position) => position.type)).toEqual([
+      'layout',
+      'service',
+      'charge',
+      'shopArticle',
+    ])
+    expect(layout).toMatchObject({
       parentPositionId: null,
-      type: 'layout',
-      identifiers: { hostShopArticleNumber: expect.any(String) },
-      quantity: {
-        relation: 'independent',
-        value: '1',
-        total: '1',
-        unitOfMeasure: 'PCE',
-      },
-      pricing: {
-        unitPrice: expect.any(String),
-        effectiveUnitPrice: expect.any(String),
-        lineAmount: expect.any(String),
-      },
+      itemID: layout.positionId,
+      quantity: { total: 2, unitOfMeasure: 'PCE' },
+      recommendedRetailUnitPrice: 50,
       taxCategory: 'S',
     })
+    for (const child of children) {
+      expect(child.parentPositionId).toBe(layout.positionId)
+    }
+  })
+
+  it('answers every punchout position with its own result', () => {
+    const { positions } = IN_MESSAGES.InMessageCartPunchout.preset()!
+    const result = OUT_MESSAGES.OutMessageCartPunchoutResult.create({
+      positions: positions.map(({ positionId, type }) => ({
+        positionId,
+        success: type !== 'shopArticle',
+      })),
+    })
+    expect(result.type).toBe('cart-punchout-result')
+    expect(result.payload.positions[3]).toEqual({
+      positionId: positions[3].positionId,
+      success: false,
+    })
     expect(
-      OUT_MESSAGES.OutMessageCartPunchoutResult.create({ success: false })
-    ).toEqual({ type: 'cart-punchout-result', payload: { success: false } })
+      OUT_MESSAGES.OutMessageCartPunchoutResult.preset()!.positions.map(
+        ({ positionId }) => positionId
+      )
+    ).toEqual(positions.map(({ positionId }) => positionId))
+    expect(JSON.parse(JSON.stringify(result))).toEqual(result)
   })
 })

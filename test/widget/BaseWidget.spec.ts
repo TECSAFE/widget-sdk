@@ -10,9 +10,12 @@ import { BaseWidget } from '../../src/types/BaseWidget'
 import { WidgetManagerConfig } from '../../src/types/WidgetManagerConfig'
 import { TecsafeWidgetManager } from '../../src/TecsafeWidgetSDK'
 import { OutMessageCartPunchoutResult } from '../../src/messages/out/CartPunchoutResult'
+
 import { Logger } from '../../src/util/Logger'
 import { InMessagePing } from '../../src/messages/in/Ping'
 import { DebugTap } from '../../src/debug/DebugTap'
+
+const result = { positions: [{ positionId: 'example', success: true }] }
 
 class ConcreteBaseWidget extends BaseWidget {
   public uiPath = 'test-path'
@@ -109,7 +112,7 @@ describe('BaseWidget', () => {
     const postMessageSpy = jest.spyOn(iframe.contentWindow!, 'postMessage')
 
     // valid origin
-    const msg = OutMessageCartPunchoutResult.create({ success: true })
+    const msg = OutMessageCartPunchoutResult.create(result)
     widget.sendMessage(msg)
     expect(postMessageSpy).toHaveBeenCalledWith(msg, 'https://test.com')
   })
@@ -125,14 +128,14 @@ describe('BaseWidget', () => {
       value: 'https://disallowed.com/widget',
     })
 
-    const msg = OutMessageCartPunchoutResult.create({ success: true })
+    const msg = OutMessageCartPunchoutResult.create(result)
     widget.sendMessage(msg)
     expect(postMessageSpy).not.toHaveBeenCalled()
   })
 
   it('should do nothing on sendMessage if iframe is null', () => {
     expect(() =>
-      widget.sendMessage(OutMessageCartPunchoutResult.create({ success: true }))
+      widget.sendMessage(OutMessageCartPunchoutResult.create(result))
     ).not.toThrow()
   })
 
@@ -147,7 +150,7 @@ describe('BaseWidget', () => {
     const iframe = widget.getIframe()!
     const postMessageSpy = jest.spyOn(iframe.contentWindow!, 'postMessage')
 
-    widget.emit(OutMessageCartPunchoutResult, { success: true })
+    widget.emit(OutMessageCartPunchoutResult, result)
     expect(postMessageSpy).toHaveBeenCalled()
   })
 
@@ -186,7 +189,7 @@ describe('BaseWidget', () => {
     const off = DebugTap.subscribe((e) => seen.push(e))
     widget.show()
 
-    widget.sendMessage(OutMessageCartPunchoutResult.create({ success: true }))
+    widget.sendMessage(OutMessageCartPunchoutResult.create(result))
 
     off()
     expect(seen).toHaveLength(1)
@@ -235,7 +238,7 @@ describe('BaseWidget', () => {
   it('adds no listeners and no work when the debug tap is unused', () => {
     const spy = jest.spyOn(DebugTap, 'report')
     widget.show()
-    widget.sendMessage(OutMessageCartPunchoutResult.create({ success: true }))
+    widget.sendMessage(OutMessageCartPunchoutResult.create(result))
     expect(spy).toHaveBeenCalled()
     expect((DebugTap as any).listeners).toHaveLength(0)
   })
