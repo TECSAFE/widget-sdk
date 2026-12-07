@@ -1,6 +1,7 @@
 import { LocalizedText, TaxCategory } from './Pricing'
 
 export type CartPunchoutQuantity = {
+  /** Decimal string; a whole number for PCE. */
   total: string
   /** UN/ECE Recommendation 20 code, e.g. PCE. */
   unitOfMeasure: string
@@ -28,7 +29,8 @@ export type CartPunchoutDescription = {
 
 /**
  * IDs: a layout's itemID and positionId are the layout UUID; a service's itemID is its
- * service key (e.g. laser), a charge's is charge, each with positionId `<itemID>-<layoutUUID>`.
+ * service key (programming, laser, gripPlacement, plan or scan), a charge's is charge, each with
+ * positionId `<itemID>-<layoutUUID>`.
  */
 export type CartPunchoutTecsafePosition = {
   positionId: string
