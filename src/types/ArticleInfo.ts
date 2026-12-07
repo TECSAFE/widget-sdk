@@ -1,15 +1,29 @@
-import { PriceScale, TaxCategory } from './Pricing'
+import { ArticleIdentifier } from './ArticleIdentifier'
+import { RetailPriceScale, Tax } from './Pricing'
 
-/** Shop article details. Prices and taxes follow the session configuration. */
+export type ArticleInfoRequestArticle = ArticleIdentifier & {
+  positionId: string
+}
+
+export type ArticleInfoRequest = {
+  articles: ArticleInfoRequestArticle[]
+}
+
 export type ArticleInfo = {
-  /** The shop's internal article number, used for cart punchout. */
-  hostShopArticleNumber: string
+  positionId: string
+  /** Used for cart punchout. */
+  shopArticleNumber: string
+  pricing: RetailPriceScale[]
+  tax: Tax
   /** Omit when stock availability is unknown. */
   availableStock?: boolean
-  taxCategory: TaxCategory
-  priceScales: PriceScale[]
-  /** Absolute image URL strings, serializable via postMessage/JSON. */
-  images?: string[]
-  /** Absolute download URL strings. */
+  /** Product detail page URL. */
+  pdpURL: string
   downloads?: string[]
+  images?: string[]
+}
+
+/** Omit positions the shop cannot resolve. */
+export type ArticleInfoResponse = {
+  articles: ArticleInfo[]
 }

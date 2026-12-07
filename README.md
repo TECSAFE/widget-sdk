@@ -61,7 +61,7 @@ The manager requires an active handler for each of these requests:
 
 | Request to handle                                                    | Response to send                                                                                   |
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `IN_MESSAGES.InMessageRequestArticleInfo` (`request-article-info`)   | `OUT_MESSAGES.OutMessageArticleInfo` (`article-info`), once per requested article                  |
+| `IN_MESSAGES.InMessageRequestArticleInfo` (`request-article-info`)   | `OUT_MESSAGES.OutMessageArticleInfo` (`article-info`), once per request                            |
 | `IN_MESSAGES.InMessageRequestLayoutPrices` (`request-layout-prices`) | `OUT_MESSAGES.OutMessageLayoutPrices` (`layout-prices`), echoing `requestId`                       |
 | `IN_MESSAGES.InMessageCartPunchout` (`cart-punchout`)                | `OUT_MESSAGES.OutMessageCartPunchoutResult` (`cart-punchout-result`), once for the entire transfer |
 
@@ -111,26 +111,24 @@ import {
   TecsafeWidgetManager,
   IN_MESSAGES,
   OUT_MESSAGES,
-  ArticleInfo,
+  ArticleInfoResponse,
   LayoutPricesResponse,
 } from '@tecsafe/widget-sdk'
 
 export function registerShopEvents(manager: TecsafeWidgetManager): void {
   manager.on(IN_MESSAGES.InMessageRequestArticleInfo, async (e) => {
-    await Promise.all(
-      e.event.articles.map(async (article) => {
-        const response = await fetch('/tecsafe/article-info', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(article),
-        })
-        const info: ArticleInfo | null = response.ok
-          ? await response.json()
-          : null
-        // Echo the complete identifier, including every supplied field.
-        e.respond(OUT_MESSAGES.OutMessageArticleInfo.create({ article, info }))
+    let info: ArticleInfoResponse = { articles: [] }
+    try {
+      const response = await fetch('/tecsafe/article-info', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(e.event),
       })
-    )
+      if (response.ok) info = await response.json()
+    } catch {
+      // Answer with no articles so the widget shows its fallback.
+    }
+    e.respond(OUT_MESSAGES.OutMessageArticleInfo.create(info))
   })
 
   manager.on(IN_MESSAGES.InMessageRequestLayoutPrices, async (e) => {
@@ -173,32 +171,34 @@ export function registerShopEvents(manager: TecsafeWidgetManager): void {
 
 ### Article information
 
-Each `request-article-info` payload contains `articles: ArticleIdentifier[]`. An identifier contains
-at least one of `gtin`, `manufacturerArticleNumber` or `supplierArticleNumber`.
-Reply once per requested article with `{ article, info }`. Send `info: null` when details are
-unavailable so the widget can show its fallback promptly.
+Each `request-article-info` payload contains `articles`. Every article has a `positionId` and at
+least one of `gtin`, `manufacturerArticleNumber` or `supplierArticleNumber`.
+Reply once with `{ articles }`, one entry per article found, echoing its `positionId`. Omit articles
+that cannot be found, and send `articles: []` when none can, so the widget shows its fallback promptly.
 
 ```typescript
 const info: ArticleInfo = {
-  hostShopArticleNumber: 'HOST-123', // Used in cart punchout.
-  availableStock: true, // Optional; omit when availability is unknown.
-  taxCategory: 'AA',
-  priceScales: [
+  positionId: '7d2e9b40-5c1a-4f3e-8a6d-1b9c0e4f2a73',
+  shopArticleNumber: 'Shop-4711',
+  pricing: [
     {
-      fromQuantity: 1,
-      unitPrice: '38.50',
+      retailUnitPrice: 12.5,
       allowancesAndCharges: [
-        { reasonText: 'Summer-Rebate', type: 'percentage', value: '5' },
+        { reason: 'individual customer rebate', type: 'percentage', value: -1.5 },
       ],
-      effectiveUnitPrice: '36.58',
+      effectiveRetailUnitPrice: 12.31,
+      fromQuantity: 1,
     },
   ],
+  tax: { category: 'S', value: 19 }, // Tax category code and rate in percent.
+  availableStock: true,
+  pdpURL: 'https://shop.example/p/shop-4711',
   images: ['https://shop.example/product.png'],
   downloads: ['https://shop.example/manual.pdf'],
 }
 ```
 
-Images and downloads are optional arrays of URL strings. Protect your article lookup API with
+Negative allowance values are discounts. Images and downloads are optional arrays of URL strings. Protect your article lookup API with
 appropriate rate limits.
 
 ### Layout prices and session settings
@@ -233,7 +233,8 @@ gross layout prices, include the corresponding `taxCategory` on the layout and s
 these session settings consistently with the widget's init configuration. Prices and tax settings
 are assumed to agree with that configuration; they are not independently negotiated in each event.
 
-Monetary unit prices and adjustment values use decimal strings. Every quantity scale contains
+Article info prices, allowance values and tax rates are numbers; prices have at most 2 decimal
+places. The other monetary unit prices and adjustment values use decimal strings. Every quantity scale contains
 `fromQuantity`, `unitPrice`, `allowancesAndCharges`, and `effectiveUnitPrice`.
 
 ### Cart punchout

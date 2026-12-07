@@ -27,8 +27,10 @@ import { OutMessageContextId } from './out/ContextId'
 
 // Keep these types local so Parcel emits resolvable relative module specifiers in declarations
 // for the inferred _IN_MESSAGES/_OUT_MESSAGES payload types.
-import type { ArticleIdentifier } from '../types/ArticleIdentifier'
-import type { ArticleInfo } from '../types/ArticleInfo'
+import type {
+  ArticleInfoRequest,
+  ArticleInfoResponse,
+} from '../types/ArticleInfo'
 import type {
   CartPunchoutRequest,
   CartPunchoutResult,

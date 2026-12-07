@@ -1,38 +1,39 @@
 import { defineMessage } from '../Contract'
-import { ArticleIdentifier } from '../../types/ArticleIdentifier'
-import { ArticleInfo } from '../../types/ArticleInfo'
+import { ArticleInfoResponse } from '../../types/ArticleInfo'
 
 /**
- * Shop details for a requested article, using the session's currency, price mode and taxes.
- * Echo the requested article identifier verbatim. Send info: null when unavailable
- * so the widget can display its fallback without waiting for a timeout.
+ * Shop details per found article, echoing its positionId. Prices follow the session configuration.
  * @category OutMessage
  * @see {@link InMessageRequestArticleInfo}
  */
-export const OutMessageArticleInfo = defineMessage<{
-  article: ArticleIdentifier
-  info: ArticleInfo | null
-}>('article-info', undefined, () => ({
-  article: {
-    gtin: '04012345678901',
-    manufacturerArticleNumber: 'example',
-    supplierArticleNumber: 'example',
-  },
-  info: {
-    hostShopArticleNumber: 'example',
-    availableStock: true,
-    taxCategory: 'AA',
-    priceScales: [
+export const OutMessageArticleInfo = defineMessage<ArticleInfoResponse>(
+  'article-info',
+  undefined,
+  () => ({
+    articles: [
       {
-        fromQuantity: 1,
-        unitPrice: '38.50',
-        allowancesAndCharges: [
-          { reasonText: 'Summer-Rebate', type: 'percentage', value: '5' },
+        positionId: '7d2e9b40-5c1a-4f3e-8a6d-1b9c0e4f2a73',
+        shopArticleNumber: 'Shop-4711',
+        pricing: [
+          {
+            retailUnitPrice: 12.5,
+            allowancesAndCharges: [
+              {
+                reason: 'individual customer rebate',
+                type: 'percentage',
+                value: -1.5,
+              },
+            ],
+            effectiveRetailUnitPrice: 12.31,
+            fromQuantity: 1,
+          },
         ],
-        effectiveUnitPrice: '36.58',
+        tax: { category: 'S', value: 19 },
+        availableStock: true,
+        pdpURL: 'https://shop.example/p/shop-4711',
+        downloads: ['https://shop.example/manual.pdf'],
+        images: ['https://shop.example/image.png'],
       },
     ],
-    images: ['https://example.com/image.png'],
-    downloads: ['https://example.com/manual.pdf'],
-  },
-}))
+  })
+)
