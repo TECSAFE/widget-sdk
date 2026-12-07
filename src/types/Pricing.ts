@@ -20,5 +20,26 @@ export type PriceScale = UnitPricing & {
 /** Tax category code configured in the session, including shop-specific categories. */
 export type TaxCategory = string
 
+/** Percent, e.g. -2; a negative value is a discount. */
+export type RetailAllowanceOrCharge = {
+  reason: string
+  type: 'percentage'
+  value: number
+}
+
+/** Prices are numbers with at most 2 decimal places. */
+export type RetailPriceScale = {
+  retailUnitPrice: number
+  allowancesAndCharges: RetailAllowanceOrCharge[]
+  effectiveRetailUnitPrice: number
+  fromQuantity: number
+}
+
+export type Tax = {
+  category: TaxCategory
+  /** Rate in percent, e.g. 19. */
+  value: number
+}
+
 /** Text keyed by language tag from the session configuration. */
 export type LocalizedText = Record<string, string>

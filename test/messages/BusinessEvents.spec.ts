@@ -55,46 +55,45 @@ describe('business event contracts', () => {
     ).toBeNull()
   })
 
-  it('correlates layout price responses and permits different response service fields', () => {
-    const priceScales = [
-      {
-        fromQuantity: 1,
-        unitPrice: '50.00',
-        allowancesAndCharges: [],
-        effectiveUnitPrice: '50.00',
-      },
-    ]
+  it('correlates layout price responses by request and position ID', () => {
     const request = IN_MESSAGES.InMessageRequestLayoutPrices.create({
       requestId: 'req-1',
-      layout: { priceScales, taxCategory: 'S' },
-      tecsafeServices: [
+      positions: [
         {
-          serviceId: 'programming',
-          serviceTitle: { de: 'Programmierung' },
-          serviceCategory: 'programming',
-          unitPrice: '10.00',
-          allowancesAndCharges: [],
-          effectiveUnitPrice: '10.00',
-          isMandatory: true,
+          positionId: 'programming-layout',
+          parentPositionId: 'layout',
+          type: 'service',
+          itemID: 'programming',
+          pricing: [{ recommendedRetailUnitPrice: 10, fromQuantity: 1 }],
           taxCategory: 'S',
         },
       ],
     })
     const response = OUT_MESSAGES.OutMessageLayoutPrices.create({
       requestId: request.payload.requestId,
-      layout: { priceScales },
-      tecsafeServices: [
-        {
-          serviceId: 'programming',
-          unitPrice: '10.00',
-          allowancesAndCharges: [],
-          effectiveUnitPrice: '10.00',
-        },
-      ],
+      positions: request.payload.positions.map(({ positionId }) => ({
+        positionId,
+        pricing: [
+          {
+            retailUnitPrice: 11.9,
+            allowancesAndCharges: [
+              {
+                reason: 'individual customer rebate',
+                type: 'percentage',
+                value: -2,
+              },
+            ],
+            effectiveRetailUnitPrice: 11.66,
+            fromQuantity: 1,
+          },
+        ],
+        tax: { category: 'S', value: 19 },
+      })),
     })
     expect(request.type).toBe('request-layout-prices')
     expect(response.type).toBe('layout-prices')
     expect(response.payload.requestId).toBe('req-1')
+    expect(response.payload.positions![0].positionId).toBe('programming-layout')
     expect(JSON.parse(JSON.stringify(response))).toEqual(response)
   })
 
