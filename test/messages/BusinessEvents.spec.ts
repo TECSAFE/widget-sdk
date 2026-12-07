@@ -40,19 +40,19 @@ describe('business event contracts', () => {
       shopArticleNumber: 'Shop-1',
       pricing: [
         {
-          retailUnitPrice: '12.50',
+          retailUnitPrice: 12.5,
           allowancesAndCharges: [
             {
               reason: 'individual customer rebate',
               type: 'percentage',
-              value: '-1.5',
+              value: -1.5,
             },
           ],
-          effectiveRetailUnitPrice: '12.31',
+          effectiveRetailUnitPrice: 12.31,
           fromQuantity: 1,
         },
       ],
-      tax: { category: 'S', value: '19' },
+      tax: { category: 'S', value: 19 },
       availableStock: true,
       pdpURL: 'https://shop.example/p/shop-1',
       images: ['https://shop.example/image.png'],
@@ -77,15 +77,15 @@ describe('business event contracts', () => {
       // @ts-expect-error Now shopArticleNumber.
       hostShopArticleNumber: 'HOST-1',
     }
-    const numericPrice: ArticleInfo = {
+    const stringPrice: ArticleInfo = {
       ...withoutPdp,
       pdpURL,
       pricing: [
         {
-          // @ts-expect-error Prices are decimal strings.
-          retailUnitPrice: 12.5,
+          // @ts-expect-error Prices are numbers.
+          retailUnitPrice: '12.50',
           allowancesAndCharges: [],
-          effectiveRetailUnitPrice: '12.50',
+          effectiveRetailUnitPrice: 12.5,
           fromQuantity: 1,
         },
       ],
@@ -94,7 +94,13 @@ describe('business event contracts', () => {
       ...withoutPdp,
       pdpURL,
       // @ts-expect-error category is required.
-      tax: { value: '19' },
+      tax: { value: 19 },
+    }
+    const stringRate: ArticleInfo = {
+      ...withoutPdp,
+      pdpURL,
+      // @ts-expect-error The tax rate is a number.
+      tax: { category: 'S', value: '19' },
     }
     // @ts-expect-error Responses are batched.
     const single: ArticleInfoResponse = { article: {}, info: null }

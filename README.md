@@ -182,15 +182,15 @@ const info: ArticleInfo = {
   shopArticleNumber: 'Shop-4711',
   pricing: [
     {
-      retailUnitPrice: '12.50',
+      retailUnitPrice: 12.5,
       allowancesAndCharges: [
-        { reason: 'individual customer rebate', type: 'percentage', value: '-1.5' },
+        { reason: 'individual customer rebate', type: 'percentage', value: -1.5 },
       ],
-      effectiveRetailUnitPrice: '12.31',
+      effectiveRetailUnitPrice: 12.31,
       fromQuantity: 1,
     },
   ],
-  tax: { category: 'S', value: '19' }, // Tax category code and rate in percent.
+  tax: { category: 'S', value: 19 }, // Tax category code and rate in percent.
   availableStock: true,
   pdpURL: 'https://shop.example/p/shop-4711',
   images: ['https://shop.example/product.png'],
@@ -233,7 +233,8 @@ gross layout prices, include the corresponding `taxCategory` on the layout and s
 these session settings consistently with the widget's init configuration. Prices and tax settings
 are assumed to agree with that configuration; they are not independently negotiated in each event.
 
-Monetary unit prices and adjustment values use decimal strings. Every quantity scale contains
+Article info prices, allowance values and tax rates are numbers; prices have at most 2 decimal
+places. The other monetary unit prices and adjustment values use decimal strings. Every quantity scale contains
 `fromQuantity`, `unitPrice`, `allowancesAndCharges`, and `effectiveUnitPrice`.
 
 ### Cart punchout

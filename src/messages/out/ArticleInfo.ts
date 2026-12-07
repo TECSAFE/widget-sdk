@@ -16,19 +16,19 @@ export const OutMessageArticleInfo = defineMessage<ArticleInfoResponse>(
         shopArticleNumber: 'Shop-4711',
         pricing: [
           {
-            retailUnitPrice: '12.50',
+            retailUnitPrice: 12.5,
             allowancesAndCharges: [
               {
                 reason: 'individual customer rebate',
                 type: 'percentage',
-                value: '-1.5',
+                value: -1.5,
               },
             ],
-            effectiveRetailUnitPrice: '12.31',
+            effectiveRetailUnitPrice: 12.31,
             fromQuantity: 1,
           },
         ],
-        tax: { category: 'S', value: '19' },
+        tax: { category: 'S', value: 19 },
         availableStock: true,
         pdpURL: 'https://shop.example/p/shop-4711',
         downloads: ['https://shop.example/manual.pdf'],
