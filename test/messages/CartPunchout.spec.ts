@@ -6,7 +6,7 @@ import type {
   CartPunchoutResult,
 } from '../../src'
 
-const quantity = { total: '1', unitOfMeasure: 'PCE' }
+const quantity = { total: 1, unitOfMeasure: 'PCE' }
 
 describe('cart punchout contract', () => {
   it('separates TECSAFE positions from shop articles by type', () => {
@@ -16,9 +16,9 @@ describe('cart punchout contract', () => {
     }
     const { positions } = IN_MESSAGES.InMessageCartPunchout.preset()!
     expect(positions.map(label)).toEqual([
-      `${positions[0].positionId}: 50.00`,
-      'laser: 0.50',
-      'charge: 2.00',
+      `${positions[0].positionId}: 50`,
+      'laser: 0.5',
+      'charge: 2',
       'Shop-4711',
     ])
   })
@@ -38,14 +38,20 @@ describe('cart punchout contract', () => {
       itemID: 'laser',
       description: { title: { en: 'Laser engraving' } },
       quantity,
-      recommendedRetailUnitPrice: '0.50',
+      recommendedRetailUnitPrice: 0.5,
       taxCategory: 'S',
     }
     // @ts-expect-error tecsafeTotal was removed.
     const withTotal: CartPunchoutRequest = { positions: [], tecsafeTotal: 0 }
-    const numeric = { ...service, recommendedRetailUnitPrice: 0.5 }
-    // @ts-expect-error Prices are decimal strings.
-    const numericPrice: CartPunchoutPosition = numeric
+    const stringPrice = { ...service, recommendedRetailUnitPrice: '0.50' }
+    // @ts-expect-error Prices are numbers.
+    const priceAsString: CartPunchoutPosition = stringPrice
+    const stringQuantity = {
+      ...service,
+      quantity: { total: '1', unitOfMeasure: 'PCE' },
+    }
+    // @ts-expect-error Quantities are numbers.
+    const quantityAsString: CartPunchoutPosition = stringQuantity
     const articleWithPrice: CartPunchoutPosition = {
       positionId: 'article',
       parentPositionId: 'layout',
@@ -53,7 +59,7 @@ describe('cart punchout contract', () => {
       shopArticleNumber: 'Shop-4711',
       quantity,
       // @ts-expect-error Shop articles carry no price.
-      recommendedRetailUnitPrice: '1.00',
+      recommendedRetailUnitPrice: 1,
     }
     // @ts-expect-error Shop articles carry no description.
     const articleWithDescription: CartPunchoutPosition = {

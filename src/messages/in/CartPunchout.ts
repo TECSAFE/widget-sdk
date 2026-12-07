@@ -24,8 +24,8 @@ export const InMessageCartPunchout = defineMessage<CartPunchoutRequest>(
           customerTitle: { en: 'Hammer layout' },
           description: { en: 'Custom inlay 600 x 300 x 30 mm', de: null },
         },
-        quantity: { total: '2', unitOfMeasure: 'PCE' },
-        recommendedRetailUnitPrice: '50.00',
+        quantity: { total: 2, unitOfMeasure: 'PCE' },
+        recommendedRetailUnitPrice: 50,
         taxCategory: 'S',
         meta: {
           material: {
@@ -52,8 +52,8 @@ export const InMessageCartPunchout = defineMessage<CartPunchoutRequest>(
           title: { en: 'Laser engraving', de: 'Lasergravur' },
           description: { en: 'Engraving of tool labels', de: null },
         },
-        quantity: { total: '2', unitOfMeasure: 'PCE' },
-        recommendedRetailUnitPrice: '0.50',
+        quantity: { total: 2, unitOfMeasure: 'PCE' },
+        recommendedRetailUnitPrice: 0.5,
         taxCategory: 'S',
       },
       {
@@ -65,8 +65,8 @@ export const InMessageCartPunchout = defineMessage<CartPunchoutRequest>(
           title: { en: 'Surcharge', de: 'Teuerungszuschlag' },
           description: { en: 'Inflation Surcharge', de: null },
         },
-        quantity: { total: '1', unitOfMeasure: 'PCE' },
-        recommendedRetailUnitPrice: '2.00',
+        quantity: { total: 1, unitOfMeasure: 'PCE' },
+        recommendedRetailUnitPrice: 2,
         taxCategory: 'S',
       },
       {
@@ -74,7 +74,7 @@ export const InMessageCartPunchout = defineMessage<CartPunchoutRequest>(
         parentPositionId: layoutId,
         type: 'shopArticle',
         shopArticleNumber: 'Shop-4711',
-        quantity: { total: '1', unitOfMeasure: 'PCE' },
+        quantity: { total: 1, unitOfMeasure: 'PCE' },
       },
     ],
   })

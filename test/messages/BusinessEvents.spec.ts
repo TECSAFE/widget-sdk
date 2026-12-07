@@ -110,8 +110,8 @@ describe('business event contracts', () => {
     expect(layout).toMatchObject({
       parentPositionId: null,
       itemID: layout.positionId,
-      quantity: { total: '2', unitOfMeasure: 'PCE' },
-      recommendedRetailUnitPrice: '50.00',
+      quantity: { total: 2, unitOfMeasure: 'PCE' },
+      recommendedRetailUnitPrice: 50,
       taxCategory: 'S',
     })
     for (const child of children) {

@@ -1,8 +1,8 @@
 import { LocalizedText, TaxCategory } from './Pricing'
 
 export type CartPunchoutQuantity = {
-  /** Decimal string; a whole number for PCE. */
-  total: string
+  /** A whole number for PCE. */
+  total: number
   /** UN/ECE Recommendation 20 code, e.g. PCE. */
   unitOfMeasure: string
 }
@@ -40,8 +40,8 @@ export type CartPunchoutTecsafePosition = {
   itemID: string
   description: CartPunchoutDescription
   quantity: CartPunchoutQuantity
-  /** Decimal string. */
-  recommendedRetailUnitPrice: string
+  /** At most 2 decimal places. */
+  recommendedRetailUnitPrice: number
   taxCategory: TaxCategory
   meta?: CartPunchoutMeta
 }

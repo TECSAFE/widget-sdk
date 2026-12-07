@@ -258,12 +258,13 @@ its service key (for example `laser`), a charge's `itemID` is `charge`, and both
 `positionId` `<itemID>-<layoutUUID>`. Children reference the layout's `positionId`.
 
 To validate the cart with TECSAFE cart validation, send each TECSAFE position's `itemID` and
-`parentPositionId` as `itemID` and `parentItemID`, `quantity.total` as an integer, and your own
+`parentPositionId` as `itemID` and `parentItemID`, `quantity.total` as `quantity`, and your own
 article number as `shopArticleNumber`. Service `itemID`s are `programming`, `laser`,
 `gripPlacement`, `plan` and `scan`. The punchout carries no price range: derive
 `recommendedRetailUnitPriceRange` in your shop, with `upperBound` equal to the price you charge.
 
-Quantities and prices are decimal strings. The exported `CartPunchoutRequest` and
+Prices are numbers with at most 2 decimal places; `quantity.total` is a number, a whole number
+for PCE. The exported `CartPunchoutRequest` and
 `CartPunchoutPosition` types describe the complete payload. Respond once with
 `OUT_MESSAGES.OutMessageCartPunchoutResult.create({ positions })` after processing the transfer,
 with one `{ positionId, success }` entry per requested position. The response is a normal widget
